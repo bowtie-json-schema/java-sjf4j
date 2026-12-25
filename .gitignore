@@ -1,1 +1,7 @@
 # add ignored files specific to test harness
+
+gradle*
+build/
+.gradle/
+.idea/
+

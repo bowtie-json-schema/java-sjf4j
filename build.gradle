@@ -16,15 +16,13 @@ repositories {
 }
 
 
-def version = '1.5.0'
+def version = '1.5.5'
 
 dependencies {
     implementation "org.sjf4j:sjf4j-core:$version"
     implementation "org.sjf4j:sjf4j-schema:$version"
     annotationProcessor "org.sjf4j:sjf4j-processor:$version"
-
     implementation "org.sjf4j:sjf4j-backend-jackson2:$version"
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.3'
 }
 
 jar {

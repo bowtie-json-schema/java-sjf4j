@@ -19,7 +19,6 @@ import org.sjf4j.annotation.binding.CompiledBinder;
 import org.sjf4j.annotation.binding.Backend;
 import org.sjf4j.annotation.binding.Read;
 import org.sjf4j.annotation.binding.Write;
-import org.sjf4j.RuntimeContext;
 import org.sjf4j.Sjf4j;
 import org.sjf4j.annotation.node.NodeProperty;
 import org.sjf4j.schema.JsonSchema;
@@ -42,7 +41,10 @@ public class BowtieSjf4jValidator {
               "https://json-schema.org/draft/2019-09/schema",
               "http://json-schema.org/draft-07/schema#");
 
-  private static final Sjf4j JSONS = Sjf4j.builder().includeNulls(false).build();
+  private static final Sjf4j JSONS = Sjf4j.builder()
+          .includeNulls(false)
+          .exactNumbers(true)
+          .build();
 
   private final PrintStream output;
   private final String startResponseJson;
@@ -50,7 +52,7 @@ public class BowtieSjf4jValidator {
   private final String dialectOkJson =
       JSONS.toJsonString(new DialectResponse(true));
   private SchemaDialect dialect;
-  private ValidationOptions annotatedOptions =
+  private final ValidationOptions annotatedOptions =
       ValidationOptions.builder().failFast(true).collectAnnotations(true).build();;
 
   public BowtieSjf4jValidator(PrintStream output) {
@@ -161,7 +163,7 @@ public class BowtieSjf4jValidator {
       }
 
       JsonSchema schema = JsonSchema.fromNode(testCase.schema());
-      SchemaPlan plan = schema.createPlan(registry);
+      SchemaPlan plan = schema.formulate(registry);
 
       List<Test> tests = testCase.tests();
       List<TestResult> results = new ArrayList<>(tests.size());
@@ -213,10 +215,9 @@ public class BowtieSjf4jValidator {
     return sw.toString();
   }
 
-  @CompiledBinder(backend = Backend.JACKSON2)
-  public static interface BowtieBinder {
-    BowtieBinder INSTANCE =
-        CompiledInstances.create(BowtieBinder.class, new RuntimeContext(false));
+  @CompiledBinder(backend = Backend.JACKSON2, includeNulls = false)
+  public interface BowtieBinder {
+    BowtieBinder INSTANCE = CompiledInstances.create(BowtieBinder.class);
 
     @Read Request readRequest(String line);
     @Write String writeAsString(RunResponse response);
